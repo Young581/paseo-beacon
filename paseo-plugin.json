@@ -1,0 +1,19 @@
+{
+  "id": "paseo-beacon",
+  "name": "Paseo Beacon",
+  "description": "Project-grouped agent task dashboard, status lights, token and API cost tracking, auto-refreshing quota usage, and scenario alerts across every Paseo provider.",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/screenshot-overview-en.png",
+    "assets/screenshot-usage-en.png"
+  ],
+  "requirements": {
+    "paseo": ">=0.21.5"
+  },
+  "translations": {
+    "zh-CN": {
+      "name": "Paseo Beacon · 灯塔",
+      "description": "按项目与轮数追踪全 Provider Agent 任务状态、Token 与 API 估算费用、跨主机自动刷新配额用量，以及分场景声音与系统提醒。"
+    }
+  }
+}

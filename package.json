@@ -1,0 +1,38 @@
+{
+  "name": "paseo-beacon",
+  "version": "1.0.0",
+  "description": "Project-grouped agent task dashboard, status lights, token and API cost tracking, auto-refreshing quota usage, and scenario alerts across every Paseo provider.",
+  "license": "MIT",
+  "author": "Young581",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Young581/paseo-beacon.git"
+  },
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "OVERVIEW.*.md",
+    "assets/",
+    "index.client.ts",
+    "index.client.tsx",
+    "index.server.ts",
+    "index.server.tsx",
+    "client/",
+    "server/",
+    "shared/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/beacon.test.mjs"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.21.5",
+    "@tanstack/react-query": "^5.90.11",
+    "@types/node": "^20.9.0",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}
