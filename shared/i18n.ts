@@ -106,6 +106,8 @@ export interface BeaconStrings {
   languageEn: string;
   notificationsEnabledLabel: string;
   notificationsEnabledHint: string;
+  inAppToastEnabledLabel: string;
+  inAppToastEnabledHint: string;
   pausedLabel: string;
   pausedHint: string;
   notifyOnDoneLabel: string;
@@ -301,6 +303,8 @@ const ZH: BeaconStrings = {
   languageEn: "English",
   notificationsEnabledLabel: "开启系统 / 推送提醒",
   notificationsEnabledHint: "调用 Paseo 原生通知（聚焦对应会话时自动抑制，离开桌面可推到手机）。",
+  inAppToastEnabledLabel: "开启程序内 Toast 提醒",
+  inAppToastEnabledHint: "任务完成、失败或需要确认时在 Paseo 窗口内弹出浮动提示条（系统通知不可用或被勿扰屏蔽时仍可正常提醒）。",
   pausedLabel: "暂停全部提醒",
   pausedHint: "暂停弹窗与声音，但仍继续记录任务与用量。",
   notifyOnDoneLabel: "本轮完成时推送通知",
@@ -495,6 +499,8 @@ const EN: BeaconStrings = {
   languageEn: "English",
   notificationsEnabledLabel: "Enable system / push notifications",
   notificationsEnabledHint: "Uses native Paseo notifications (suppressed when focused, pushed to mobile when away).",
+  inAppToastEnabledLabel: "Enable in-app toast alerts",
+  inAppToastEnabledHint: "Shows a floating Paseo toast when a turn completes, fails, or needs attention (works even when OS notifications are unavailable).",
   pausedLabel: "Pause all alerts",
   pausedHint: "Silences popups and chimes while still tracking tasks and token usage.",
   notifyOnDoneLabel: "Notify on turn completed",

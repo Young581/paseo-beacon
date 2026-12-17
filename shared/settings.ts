@@ -4,6 +4,7 @@ import { z } from "zod";
 export const beaconSettingsSchema = z.object({
   language: z.enum(["auto", "zh-CN", "en"]).default("auto"),
   notificationsEnabled: z.boolean().default(true),
+  inAppToastEnabled: z.boolean().default(true),
   paused: z.boolean().default(false),
   notifyOnDone: z.boolean().default(true),
   notifyOnQuestion: z.boolean().default(true),

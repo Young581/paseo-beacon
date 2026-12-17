@@ -1,6 +1,6 @@
 {
   "name": "paseo-beacon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Project-grouped agent task dashboard, status lights, token and API cost tracking, auto-refreshing quota usage, and scenario alerts across every Paseo provider.",
   "license": "MIT",
   "author": "Young581",

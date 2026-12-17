@@ -261,7 +261,7 @@ export function BeaconSettingsPanel({ theme, host }: PluginSurfaceProps) {
       });
       if (!result.ok && result.error) {
         toast.error(result.error);
-      } else {
+      } else if (!settings.inAppToastEnabled) {
         toast.show(`${strings.scenarioLabels[scenario]} (${result.notificationStatus})`, {
           variant: "info",
         });
@@ -331,27 +331,33 @@ export function BeaconSettingsPanel({ theme, host }: PluginSurfaceProps) {
             onValueChange={(notificationsEnabled) => void updateField({ notificationsEnabled })}
           />
           <SettingsSwitch
+            label={strings.inAppToastEnabledLabel}
+            hint={strings.inAppToastEnabledHint}
+            value={settings.inAppToastEnabled}
+            onValueChange={(inAppToastEnabled) => void updateField({ inAppToastEnabled })}
+          />
+          <SettingsSwitch
             label={strings.notifyOnDoneLabel}
             value={settings.notifyOnDone}
-            disabled={!settings.notificationsEnabled}
+            disabled={!settings.notificationsEnabled && !settings.inAppToastEnabled}
             onValueChange={(notifyOnDone) => void updateField({ notifyOnDone })}
           />
           <SettingsSwitch
             label={strings.notifyOnApprovalLabel}
             value={settings.notifyOnApproval}
-            disabled={!settings.notificationsEnabled}
+            disabled={!settings.notificationsEnabled && !settings.inAppToastEnabled}
             onValueChange={(notifyOnApproval) => void updateField({ notifyOnApproval })}
           />
           <SettingsSwitch
             label={strings.notifyOnQuestionLabel}
             value={settings.notifyOnQuestion}
-            disabled={!settings.notificationsEnabled}
+            disabled={!settings.notificationsEnabled && !settings.inAppToastEnabled}
             onValueChange={(notifyOnQuestion) => void updateField({ notifyOnQuestion })}
           />
           <SettingsSwitch
             label={strings.notifyOnFailedLabel}
             value={settings.notifyOnFailed}
-            disabled={!settings.notificationsEnabled}
+            disabled={!settings.notificationsEnabled && !settings.inAppToastEnabled}
             onValueChange={(notifyOnFailed) => void updateField({ notifyOnFailed })}
           />
           <SettingsSwitch

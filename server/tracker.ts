@@ -359,22 +359,26 @@ export class BeaconTracker {
         open: { type: "screen", screenId: "dashboard" },
         data: { test: true, scenario: input.scenario, taskKey: testTask.key },
       });
-      this.store.broadcastAlertToast({
-        scenario: input.scenario,
-        title,
-        body,
-        taskKey: testTask.key,
-        agentId: null,
-      });
+      if (settings.inAppToastEnabled) {
+        this.store.broadcastAlertToast({
+          scenario: input.scenario,
+          title,
+          body,
+          taskKey: testTask.key,
+          agentId: null,
+        });
+      }
       return { ok: true, notificationStatus: result.status, error: null };
     } catch (error) {
-      this.store.broadcastAlertToast({
-        scenario: input.scenario,
-        title,
-        body,
-        taskKey: testTask.key,
-        agentId: null,
-      });
+      if (settings.inAppToastEnabled) {
+        this.store.broadcastAlertToast({
+          scenario: input.scenario,
+          title,
+          body,
+          taskKey: testTask.key,
+          agentId: null,
+        });
+      }
       return {
         ok: false,
         notificationStatus: "error",
@@ -457,12 +461,14 @@ export class BeaconTracker {
     const settings = this.store.getSettings();
     if (settings.paused) return;
 
-    const notifyEnabled =
-      settings.notificationsEnabled &&
-      ((input.scenario === "done" && settings.notifyOnDone) ||
-        (input.scenario === "question" && settings.notifyOnQuestion) ||
-        (input.scenario === "approval" && settings.notifyOnApproval) ||
-        (input.scenario === "failed" && settings.notifyOnFailed));
+    const scenarioNotifyAllowed =
+      (input.scenario === "done" && settings.notifyOnDone) ||
+      (input.scenario === "question" && settings.notifyOnQuestion) ||
+      (input.scenario === "approval" && settings.notifyOnApproval) ||
+      (input.scenario === "failed" && settings.notifyOnFailed);
+
+    const osNotifyEnabled = settings.notificationsEnabled && scenarioNotifyAllowed;
+    const toastEnabled = settings.inAppToastEnabled && scenarioNotifyAllowed;
 
     const soundEnabled =
       settings.soundEnabled &&
@@ -476,7 +482,7 @@ export class BeaconTracker {
       this.store.broadcastSound(input.scenario, input.taskKey);
     }
 
-    if (!notifyEnabled) return;
+    if (!osNotifyEnabled && !toastEnabled) return;
 
     const strings = getStrings(resolveLocale(settings.language));
     const scenarioLabel = strings.scenarioLabels[input.scenario];
@@ -487,30 +493,33 @@ export class BeaconTracker {
       : `${chatPart} (${input.provider})`;
 
     let suppressed = false;
-    try {
-      const res = await this.server.notifications.send({
-        title,
-        body,
-        key: `beacon:${input.scenario}:${input.taskKey}`.slice(0, 128),
-        open: { type: "agent", agentId: input.agentId },
-        data: {
-          agentId: input.agentId,
-          taskKey: input.taskKey,
-          scenario: input.scenario,
-        },
-      });
-      suppressed = res.status === "suppressed";
-      if (res.status === "rate_limited") {
-        console.warn(`[paseo-beacon] notification rate-limited for ${input.agentId}`);
+    if (osNotifyEnabled) {
+      try {
+        const res = await this.server.notifications.send({
+          title,
+          body,
+          key: `beacon:${input.scenario}:${input.taskKey}`.slice(0, 128),
+          open: { type: "agent", agentId: input.agentId },
+          data: {
+            agentId: input.agentId,
+            taskKey: input.taskKey,
+            scenario: input.scenario,
+          },
+        });
+        suppressed = res.status === "suppressed";
+        if (res.status === "rate_limited") {
+          console.warn(`[paseo-beacon] notification rate-limited for ${input.agentId}`);
+        }
+      } catch (error) {
+        console.error(
+          "[paseo-beacon] failed to send OS notification (falling back to in-app toast):",
+          error,
+        );
       }
-    } catch (error) {
-      console.error("[paseo-beacon] failed to send OS notification (falling back to in-app toast):", error);
     }
 
-    // Always emit an in-app toast unless the user is actively focused on the target agent tab.
-    // This guarantees visible notifications inside Paseo even on Linux desktops without a DBus
-    // notification daemon or macOS setups with system notifications disabled.
-    if (!suppressed) {
+    // Emit an in-app toast when enabled (unless OS notification reported the user is focused on the tab).
+    if (toastEnabled && !suppressed) {
       this.store.broadcastAlertToast({
         scenario: input.scenario,
         title,
