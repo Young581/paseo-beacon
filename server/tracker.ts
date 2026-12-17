@@ -1,9 +1,14 @@
-import type { PaseoApi } from "@getpaseo/client";
-import type { PluginHookAgent, PluginServerContext } from "@getpaseo/plugin/server";
+import type {
+  PluginHandlerContext,
+  PluginHookAgent,
+  PluginServerContext,
+} from "@getpaseo/plugin/server";
 import { getStrings, resolveLocale } from "../shared/i18n";
 import { basenameFromPath, readServiceTier } from "../shared/task-utils";
 import type { AlertScenario, PendingPermissionSummary } from "../shared/types";
 import type { BeaconStore } from "./store";
+
+type PaseoApi = PluginHandlerContext["paseo"];
 
 interface WorkspaceMeta {
   id: string;
