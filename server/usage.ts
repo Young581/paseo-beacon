@@ -423,21 +423,42 @@ export class UsageRefresher {
   private async resolvePaseoCli(): Promise<string> {
     if (this.resolvedCliPath) return this.resolvedCliPath;
     const candidates: string[] = [];
+    const home = os.homedir();
     if (process.platform === "win32") {
       candidates.push(
-        path.join(os.homedir(), ".local", "bin", "paseo.cmd"),
-        "D:\\Program Files\\Paseo\\resources\\bin\\paseo.cmd",
+        path.join(home, ".local", "bin", "paseo.cmd"),
+        ...(process.env.ProgramFiles
+          ? [path.join(process.env.ProgramFiles, "Paseo", "resources", "bin", "paseo.cmd")]
+          : []),
         "C:\\Program Files\\Paseo\\resources\\bin\\paseo.cmd",
-        path.join(process.env.LOCALAPPDATA || "", "Programs", "Paseo", "resources", "bin", "paseo.cmd"),
+        "D:\\Program Files\\Paseo\\resources\\bin\\paseo.cmd",
+        ...(process.env.LOCALAPPDATA
+          ? [path.join(process.env.LOCALAPPDATA, "Programs", "Paseo", "resources", "bin", "paseo.cmd")]
+          : []),
       );
     } else if (process.platform === "darwin") {
-      candidates.push("/Applications/Paseo.app/Contents/Resources/bin/paseo");
+      candidates.push(
+        path.join(home, ".local", "bin", "paseo"),
+        "/Applications/Paseo.app/Contents/Resources/bin/paseo",
+        path.join(home, "Applications", "Paseo.app", "Contents", "Resources", "bin", "paseo"),
+        "/opt/homebrew/bin/paseo",
+        "/usr/local/bin/paseo",
+      );
+    } else {
+      candidates.push(
+        path.join(home, ".local", "bin", "paseo"),
+        "/usr/local/bin/paseo",
+        "/usr/bin/paseo",
+        "/opt/Paseo/resources/bin/paseo",
+        path.join(home, ".npm-global", "bin", "paseo"),
+      );
     }
 
+    const accessMode = process.platform === "win32" ? fsConstants.R_OK : fsConstants.X_OK;
     for (const candidate of candidates) {
       if (!candidate) continue;
       try {
-        await access(candidate, fsConstants.R_OK);
+        await access(candidate, accessMode);
         this.resolvedCliPath = candidate;
         return candidate;
       } catch {

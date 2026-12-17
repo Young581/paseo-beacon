@@ -6,11 +6,11 @@ Paseo Beacon tracks agent turns across every provider in Paseo with a project-gr
 
 The server runtime subscribes to Paseo lifecycle hooks (`agent.turn.before`, `agent.turn.after`, `agent.permission.before`, `agent.permission.after`, `agent.create.after`, `agent.close.after`, `agent.archive.after`, `workspace.create.after`, and `workspace.archive.after`) and synchronizes active workspaces and agents through the Paseo SDK. Turn records, unread states, token usage deltas, and cost estimates are stored on the daemon host.
 
-When a turn completes, fails, or waits for approval or an answer, Paseo Beacon updates the dashboard and workspace row badges, sends a Paseo notification, and emits a live event over a single shared stream so connected desktop, web, and mobile clients can play either a synthesized chime or a user-configured local WAV or MP3 file.
+When a turn completes, fails, or waits for approval or an answer, Paseo Beacon updates the dashboard and workspace row badges, sends a native Paseo notification, displays an in-app Paseo toast when the target agent tab is not focused, and emits a live event over a single shared stream so connected desktop, web, and mobile clients can play either a synthesized chime or a user-configured local WAV or MP3 file.
 
 In the client UI, Paseo Beacon aggregates live task status across connected local and remote Paseo hosts, marks tasks read based on active tab focus and real user interaction (click, key press, mouse movement, or wheel scroll), and displays remaining account quotas in both a dedicated Usage tab and compact sidebar footer rows.
 
-For auto-refreshing quotas, the server runtime periodically runs `paseo usage --refresh --json` (and optionally `paseo usage --refresh --json --host <connection>` for online remote hosts registered in `~/.paseo/config.json`) on a configurable interval or after a turn completes, then deduplicates matching accounts across devices.
+For auto-refreshing quotas, the server runtime periodically runs `paseo usage --refresh --json` (and optionally `paseo usage --refresh --json --host <connection>` for online remote hosts registered in `~/.paseo/hosts.json`) on a configurable interval or after a turn completes, then deduplicates matching accounts across devices.
 
 ## Setup
 
@@ -21,7 +21,7 @@ Open **Paseo Beacon** or **Remaining Usage** from the sidebar footer, the Comman
 ## Capabilities, data access, and limitations
 
 - Reads workspace, project, agent, permission, and token usage metadata from connected Paseo daemons through the Paseo SDK.
-- Reads `~/.paseo/config.json` on the daemon host only to discover configured remote host connections when remote usage refresh is enabled.
+- Reads `~/.paseo/server-id` and `~/.paseo/hosts.json` on the daemon host only to identify the local host and discover configured remote host connections when remote usage refresh is enabled.
 - Executes `paseo usage --refresh --json` via Paseo's `execCommand` helper to refresh account quotas from providers already authenticated in Paseo; provider quota requests go to those providers through the Paseo CLI.
 - Persists task history and unread state locally in `~/.paseo/plugin-data/paseo-beacon/state-v1.json`.
 - Reads local WAV or MP3 files on the daemon host only when explicitly configured by the user in plugin settings.

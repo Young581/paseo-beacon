@@ -133,6 +133,28 @@ export class BeaconStore {
     }
   }
 
+  broadcastAlertToast(input: {
+    scenario: AlertScenario;
+    title: string;
+    body: string;
+    taskKey?: string | null;
+    agentId?: string | null;
+  }): void {
+    const event: BeaconLiveEvent = {
+      type: "alert_toast",
+      eventId: `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
+      scenario: input.scenario,
+      title: input.title,
+      body: input.body,
+      taskKey: input.taskKey ?? null,
+      agentId: input.agentId ?? null,
+    };
+    for (const sub of this.subscribers) {
+      if (!sub.includeSoundEvents) continue;
+      void sub.push(event).catch(() => {});
+    }
+  }
+
   broadcastUsage(usage: UsageSnapshot): void {
     const event: BeaconLiveEvent = { type: "usage", usage };
     for (const sub of this.subscribers) {

@@ -194,6 +194,17 @@ export default function contribute(client: PluginClientContext) {
         beaconLiveStore.setUsage(event.usage);
         return;
       }
+      if (event.type === "alert_toast") {
+        beaconLiveStore.setAlert({
+          eventId: event.eventId,
+          scenario: event.scenario,
+          title: event.title,
+          body: event.body,
+          taskKey: event.taskKey,
+          agentId: event.agentId,
+        });
+        return;
+      }
       if (event.type !== "play_sound") return;
       if (seenSoundEvents.has(event.eventId)) return;
       seenSoundEvents.add(event.eventId);

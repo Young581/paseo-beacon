@@ -375,6 +375,7 @@ test("audio: synthesizes valid RIFF/WAVE chimes and validates sound path syntax"
   assert.equal(audio.validateSoundPathSyntax("").valid, true);
   assert.equal(audio.validateSoundPathSyntax("C:\\sounds\\ding.wav").valid, true);
   assert.equal(audio.validateSoundPathSyntax("C:\\sounds\\ding.mp3").valid, true);
+  assert.equal(audio.validateSoundPathSyntax("~/sounds/ding.wav").valid, true);
   assert.equal(audio.validateSoundPathSyntax("relative/ding.wav").valid, false);
   assert.equal(audio.validateSoundPathSyntax("\\\\server\\share\\ding.wav").valid, false);
   assert.equal(audio.validateSoundPathSyntax("C:\\sounds\\ding.ogg").valid, false);
@@ -580,6 +581,27 @@ test("BeaconStore: multiple agent tabs in one workspace preserve workspace metad
     assert.ok(badgeB);
     assert.equal(badgeB.runningCount, 1);
     assert.equal(badgeB.unreadCount, 1);
+
+    // Verify in-app alert_toast broadcast reaches live stream subscribers
+    const received = [];
+    const unsub = store.addSubscriber({
+      includeSoundEvents: true,
+      async push(event) {
+        received.push(event);
+      },
+    });
+    store.broadcastAlertToast({
+      scenario: "done",
+      title: "MainProject · Turn Completed",
+      body: "Tab 2 task (antigravity)",
+      taskKey: "agent-tab-2:t2",
+      agentId: "agent-tab-2",
+    });
+    unsub();
+    const toastEvt = received.find((e) => e.type === "alert_toast");
+    assert.ok(toastEvt);
+    assert.equal(toastEvt.scenario, "done");
+    assert.equal(toastEvt.title, "MainProject · Turn Completed");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

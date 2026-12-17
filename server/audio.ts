@@ -1,5 +1,6 @@
 import { access, readFile, stat } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type { BeaconSettingsValues } from "../shared/settings";
 import type { AlertScenario } from "../shared/types";
@@ -142,8 +143,17 @@ function scalePcm16WavIfPossible(raw: Buffer, volumePercent: number): Buffer {
   return out;
 }
 
-export function validateSoundPathSyntax(value: string): { valid: boolean; error?: string } {
+export function expandUserAudioPath(value: string): string {
   const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("~/") || trimmed.startsWith("~\\")) {
+    return path.join(os.homedir(), trimmed.slice(2));
+  }
+  return trimmed;
+}
+
+export function validateSoundPathSyntax(value: string): { valid: boolean; error?: string } {
+  const trimmed = expandUserAudioPath(value);
   if (!trimmed) return { valid: true };
   if (trimmed.length > 2048 || /["\u0000-\u001f\u007f]/u.test(trimmed)) {
     return { valid: false, error: "Invalid audio path characters." };
@@ -162,7 +172,7 @@ export async function validateSoundFile(value: string): Promise<{
   fileName: string | null;
   error: string | null;
 }> {
-  const trimmed = value.trim();
+  const trimmed = expandUserAudioPath(value);
   if (!trimmed) {
     return { valid: true, fileName: null, error: null };
   }
@@ -194,7 +204,7 @@ export function resolveConfiguredSoundPath(
   else if (scenario === "question") override = settings.soundFileOnQuestion;
   else if (scenario === "approval") override = settings.soundFileOnApproval;
   else if (scenario === "failed") override = settings.soundFileOnFailed;
-  return (override || settings.soundFile || "").trim();
+  return expandUserAudioPath(override || settings.soundFile || "");
 }
 
 export async function loadScenarioAudio(

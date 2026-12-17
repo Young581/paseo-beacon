@@ -349,15 +349,32 @@ export class BeaconTracker {
       return { ok: true, notificationStatus: "skipped", error: null };
     }
 
+    const title = `${strings.brand} · ${scenarioLabel}`;
+    const body = strings.dashboardSubtitle;
+
     try {
       const result = await this.server.notifications.send({
-        title: `${strings.brand} · ${scenarioLabel}`,
-        body: strings.dashboardSubtitle,
+        title,
+        body,
         open: { type: "screen", screenId: "dashboard" },
         data: { test: true, scenario: input.scenario, taskKey: testTask.key },
       });
+      this.store.broadcastAlertToast({
+        scenario: input.scenario,
+        title,
+        body,
+        taskKey: testTask.key,
+        agentId: null,
+      });
       return { ok: true, notificationStatus: result.status, error: null };
     } catch (error) {
+      this.store.broadcastAlertToast({
+        scenario: input.scenario,
+        title,
+        body,
+        taskKey: testTask.key,
+        agentId: null,
+      });
       return {
         ok: false,
         notificationStatus: "error",
@@ -469,6 +486,7 @@ export class BeaconTracker {
       ? `${chatPart} (${input.provider}) — ${input.detail}`
       : `${chatPart} (${input.provider})`;
 
+    let suppressed = false;
     try {
       const res = await this.server.notifications.send({
         title,
@@ -481,11 +499,25 @@ export class BeaconTracker {
           scenario: input.scenario,
         },
       });
+      suppressed = res.status === "suppressed";
       if (res.status === "rate_limited") {
         console.warn(`[paseo-beacon] notification rate-limited for ${input.agentId}`);
       }
     } catch (error) {
-      console.error("[paseo-beacon] failed to send notification:", error);
+      console.error("[paseo-beacon] failed to send OS notification (falling back to in-app toast):", error);
+    }
+
+    // Always emit an in-app toast unless the user is actively focused on the target agent tab.
+    // This guarantees visible notifications inside Paseo even on Linux desktops without a DBus
+    // notification daemon or macOS setups with system notifications disabled.
+    if (!suppressed) {
+      this.store.broadcastAlertToast({
+        scenario: input.scenario,
+        title,
+        body,
+        taskKey: input.taskKey,
+        agentId: input.agentId,
+      });
     }
   }
 }

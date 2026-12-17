@@ -247,6 +247,15 @@ export const beaconLiveEventSchema = z.discriminatedUnion("type", [
     scenario: alertScenarioSchema,
     taskKey: z.string().nullable().default(null),
   }),
+  z.object({
+    type: z.literal("alert_toast"),
+    eventId: z.string(),
+    scenario: alertScenarioSchema,
+    title: z.string(),
+    body: z.string(),
+    taskKey: z.string().nullable().default(null),
+    agentId: z.string().nullable().default(null),
+  }),
 ]);
 
 export type BeaconLiveEvent = z.infer<typeof beaconLiveEventSchema>;
